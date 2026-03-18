@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster | 英文打字练习</title>
+    <style>
+        /* 全局样式重置与基础设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 全局等宽字体，保证字符对齐 */
+            font-family: 'Roboto', monospace;
+        }
+
+        /* 基础变量 - 暗黑模式默认 */
+        :root {
+            /* 暗黑模式配色 */
+            --primary: #818cf8;
+            /* 主色调（优雅紫蓝） */
+            --primary-light: #a5b4fc;
+            --success: #34d399;
+            /* 正确输入色 */
+            --error: #f87171;
+            /* 错误输入色 */
+            --neutral: #94a3b8;
+            /* 中性色 */
+            --neutral-light: #cbd5e188;
+            /* 浅中性色（用于释义） */
+            --bg-light: #1e293b;
+            /* 背景浅色 */
+            --bg-dark: #0f172a;
+            /* 背景深色 */
+            --text-light: #f8fafc;
+            /* 浅色文本 */
+            --text-dark: #e2e8f0;
+            /* 深色文本 */
+            --cursor-color: #818cf8;
+            /* 光标颜色 */
+            --border-glow: rgba(129, 140, 248, 0.3);
+            /* 边框光晕色 */
+
+            /* 字体大小变量 - 默认24px */
+            --font-size: 24px;
+            --meaning-font-size: 12px;
+            /* 释义字体大小 */
+            --word-gap: 5px;
+            /* 单词间距（增大避免拥挤） */
+            --char-padding: 0 0 8px 0;
+            /* 字符内边距 */
+        }
+
+        /* 亮色模式变量 */
+        :root.light-mode {
+            --primary: #6366f1;
+            /* 主色调 */
+            --primary-light: #818cf8;
+            --success: #10b981;
+            /* 正确输入色 */
+            --error: #ef4444;
+            /* 错误输入色 */
+            --neutral: #64748b;
+            /* 中性色 */
+            --neutral-light: #475569;
+            /* 浅中性色（用于释义） */
+            --bg-light: #f8fafc;
+            /* 背景浅色 */
+            --bg-dark: #ffffff;
+            /* 背景深色 */
+            --text-light: #0f172a;
+            /* 浅色文本 */
+            --text-dark: #1e293b;
+            /* 深色文本 */
+            --cursor-color: #6366f1;
+            /* 光标颜色 */
+            --border-glow: rgba(99, 102, 241, 0.3);
+            /* 边框光晕色 */
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding: 20px;
+            width: 100vw;
+            margin: 0;
+            transition: all 0.3s ease;
+            /* 模式切换过渡动画 */
+        }
+
+        /* 设置面板 - 极简悬浮样式 */
+        .settings-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 90;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 8px 15px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .light-mode .settings-panel {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        /* 模式切换按钮 */
+        .mode-toggle {
+            background: transparent;
+            border: none;
+            color: var(--neutral);
+            cursor: pointer;
+            font-size: 1.2rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .mode-toggle:hover {
+            background: rgba(129, 140, 248, 0.1);
+            color: var(--primary);
+        }
+
+        /* 字体大小调节 */
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--neutral);
+            font-size: 0.9rem;
+        }
+
+        .font-size-btn {
+            background: transparent;
+            border: none;
+            color: var(--neutral);
+            cursor: pointer;
+            font-size: 1rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .font-size-btn:hover {
+            background: rgba(129, 140, 248, 0.1);
+            color: var(--primary);
+        }
+
+        .font-size-value {
+            min-width: 30px;
+            text-align: center;
+            color: var(--primary);
+            /* font-weight: 600; */
+        }
+
+        /* 页面容器 - 全屏宽度 */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            min-width: 320px;
+            background: transparent;
+            padding: 20px 5%;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部标题动画 */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+            animation: fadeInUp 0.8s ease forwards;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .header p {
+            color: var(--neutral);
+            margin-top: 8px;
+            font-size: 1rem;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            opacity: 0;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* 统计面板 - 极简样式 */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+            opacity: 0;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            flex-wrap: wrap;
+            gap: 15px;
+            max-width: 100%;
+            border: 1px solid rgba(148, 163, 184, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .light-mode .stats {
+            background: rgba(226, 232, 240, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            /* font-weight: 600; */
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--neutral);
+        }
+
+        /* 打字区域 - 全屏宽度 */
+        .typing-area {
+            margin-bottom: 20px;
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 单词展示区（核心区域）- 极简样式 */
+        .word-display {
+            font-size: var(--font-size);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: var(--word-gap);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+            opacity: 0;
+            outline: none;
+            background-color: rgba(15, 23, 42, 0.5);
+            width: 100%;
+            border: 1px solid rgba(148, 163, 184, 0.05);
+        }
+
+        .light-mode .word-display {
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .word-display.focused {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* 单词容器 - 包含中文释义（重点优化） */
+        .word-box {
+            padding: 10px 12px;
+            margin: 0;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.3);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            line-height: 1.3;
+            letter-spacing: 0.2px;
+            min-width: fit-content;
+            /* 光线边框效果 */
+            /* border: 1px solid var(--border-glow); */
+            transition: all 0.2s ease;
+        }
+
+        .light-mode .word-box {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 单词中文释义 */
+        .word-meaning {
+            font-size: var(--meaning-font-size);
+            color: var(--neutral-light);
+            margin-bottom: 5px;
+            font-size: 18px;
+            white-space: nowrap;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* 单词字符容器（确保字母不换行） */
+        .word-characters {
+            display: flex;
+            gap: 2px;
+            /* 字母之间的小间距 */
+            white-space: nowrap;
+        }
+
+        /* 单个字符样式 - 加粗优化 */
+        .char {
+            position: relative;
+            padding: var(--char-padding);
+            transition: all 0.2s ease;
+            display: inline-block;
+            width: 1ch;
+            text-align: center;
+            font-size: 1em;
+            text-align: end;
+            /* 字体加粗 */
+            white-space: nowrap;
+            /* 单个字符也不换行 */
+        }
+
+
+
+
+        /* 正确输入的字符 */
+        .char.correct {
+            color: var(--success);
+            animation: pop 0.2s ease forwards;
+        }
+
+        /* 错误输入的字符 */
+        .char.incorrect {
+            color: var(--error);
+            animation: shake 0.2s ease forwards;
+            /* text-decoration: line-through; */
+        }
+
+        /* 当前待输入的字符 */
+        .char.current {
+            /* color: var(--primary); */
+            /* font-weight: 700; */
+            /* 当前字符更粗 */
+        }
+
+        /* 光标样式 - 极简版 */
+        .char.current::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background-color: var(--cursor-color);
+            border-radius: 1px;
+            animation: blink 1s infinite step-end;
+            z-index: 1;
+        }
+
+        /* 空格字符的光标特殊处理 */
+        .char.current:empty::after {
+            width: 1ch;
+            height: 1px;
+            background-color: rgba(129, 140, 248, 0.6);
+        }
+
+        .space {
+            margin-bottom: 10px;
+        }
+
+        /* 完成提示弹窗 - 极简样式 */
+        .completion-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 100;
+        }
+
+        .light-mode .completion-modal {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .completion-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: translateY(-10px) scale(0.98);
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .light-mode .modal-content {
+            background: var(--bg-light);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .completion-modal.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-content h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .modal-stat {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.05);
+        }
+
+        .light-mode .modal-stat {
+            background: rgba(226, 232, 240, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .modal-stat-value {
+            font-size: 1.6rem;
+            /* font-weight: 700; */
+            color: var(--primary);
+        }
+
+        .modal-stat-label {
+            font-size: 0.85rem;
+            color: var(--neutral);
+        }
+
+        /* 提示文本 */
+        .hint-text {
+            text-align: center;
+            color: var(--neutral);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            animation: fadeInUp 0.8s ease 0.8s forwards;
+            opacity: 0;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* 动画定义 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-2px);
+            }
+
+            100% {
+                transform: translateY(-1px);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-2px);
+            }
+
+            75% {
+                transform: translateX(2px);
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 1200px) {
+            .word-display {
+                gap: calc(var(--word-gap) - 5px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px 3%;
+            }
+
+            .settings-panel {
+                top: 15px;
+                right: 15px;
+                gap: 10px;
+                padding: 6px 12px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .word-display {
+                padding: 20px;
+                gap: calc(var(--word-gap) - 8px);
+                min-height: 220px;
+            }
+
+            .word-box {
+                padding: 8px 10px;
+            }
+
+            .stats {
+                padding: 12px 15px;
+                gap: 12px;
+            }
+
+            .stat-item {
+                min-width: 80px;
+            }
+
+            .stat-value {
+                font-size: 1.2rem;
+            }
+
+            .modal-content {
+                padding: 25px 15px;
+            }
+
+            .modal-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .settings-panel {
+                flex-wrap: wrap;
+                justify-content: center;
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                margin: 0 auto;
+                position: relative;
+                width: fit-content;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .word-display {
+                gap: calc(var(--word-gap) - 10px);
+                padding: 15px;
+                min-height: 200px;
+                align-items: center;
+            }
+
+            .word-box {
+                padding: 6px 8px;
+            }
+
+            .word-meaning {
+                font-size: 10px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+
+            .stat-item {
+                width: 100%;
+            }
+
+            .modal-content h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 设置面板 -->
+    <div class="settings-panel">
+        <!-- 明暗模式切换 -->
+        <button class="mode-toggle" id="modeToggle" title="切换明暗模式">
+            ☀️
+        </button>
+
+        <!-- 字体大小调节 -->
+        <div class="font-size-control">
+            <button class="font-size-btn" id="fontSizeMinus" title="减小字体">-</button>
+            <span class="font-size-value" id="fontSizeValue">24</span>
+            <button class="font-size-btn" id="fontSizePlus" title="增大字体">+</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 顶部标题 -->
+        <div class="header">
+            <h1>TypeMaster</h1>
+            <p>练习打字 · 提升效率 | 附带单词中文释义</p>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">WPM</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">准确率</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="time">00:00</div>
+                <div class="stat-label">用时</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="errors">0</div>
+                <div class="stat-label">错误</div>
+            </div>
+        </div>
+
+        <!-- 打字区域 -->
+        <div class="typing-area">
+            <div class="word-display" id="wordDisplay" tabindex="0"></div>
+            <div class="hint-text" id="hintText">按空格键开始练习，直接使用键盘输入</div>
+        </div>
+    </div>
+
+    <!-- 完成提示弹窗 -->
+    <div class="completion-modal" id="completionModal">
+        <div class="modal-content">
+            <h2>练习完成！🎉</h2>
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="finalWpm">0</div>
+                    <div class="modal-stat-label">最终 WPM</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="finalAccuracy">100%</div>
+                    <div class="modal-stat-label">最终准确率</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="finalTime">00:00</div>
+                    <div class="modal-stat-label">总用时</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="finalErrors">0</div>
+                    <div class="modal-stat-label">总错误数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 带中文释义的单词库（超过200个常用英文单词）
+        const wordLibrary = [
+            // 基础词汇
+            { word: "apple", meaning: "苹果" },
+            { word: "banana", meaning: "香蕉" },
+            { word: "orange", meaning: "橙子" },
+            { word: "grape", meaning: "葡萄" },
+            { word: "pear", meaning: "梨" },
+            { word: "peach", meaning: "桃子" },
+            { word: "watermelon", meaning: "西瓜" },
+            { word: "strawberry", meaning: "草莓" },
+            { word: "blueberry", meaning: "蓝莓" },
+            { word: "mango", meaning: "芒果" },
+            { word: "cat", meaning: "猫" },
+            { word: "dog", meaning: "狗" },
+            { word: "bird", meaning: "鸟" },
+            { word: "fish", meaning: "鱼" },
+            { word: "rabbit", meaning: "兔子" },
+            { word: "tiger", meaning: "老虎" },
+            { word: "lion", meaning: "狮子" },
+            { word: "elephant", meaning: "大象" },
+            { word: "monkey", meaning: "猴子" },
+            { word: "bear", meaning: "熊" },
+            { word: "book", meaning: "书" },
+            { word: "pen", meaning: "钢笔" },
+            { word: "pencil", meaning: "铅笔" },
+            { word: "paper", meaning: "纸" },
+            { word: "notebook", meaning: "笔记本" },
+            { word: "eraser", meaning: "橡皮" },
+            { word: "ruler", meaning: "尺子" },
+            { word: "desk", meaning: "书桌" },
+            { word: "chair", meaning: "椅子" },
+            { word: "table", meaning: "桌子" },
+            // 日常词汇
+            { word: "computer", meaning: "电脑" },
+            { word: "keyboard", meaning: "键盘" },
+            { word: "mouse", meaning: "鼠标" },
+            { word: "screen", meaning: "屏幕" },
+            { word: "monitor", meaning: "显示器" },
+            { word: "printer", meaning: "打印机" },
+            { word: "phone", meaning: "电话/手机" },
+            { word: "telephone", meaning: "电话" },
+            { word: "camera", meaning: "相机" },
+            { word: "watch", meaning: "手表" },
+            { word: "house", meaning: "房子" },
+            { word: "home", meaning: "家" },
+            { word: "room", meaning: "房间" },
+            { word: "door", meaning: "门" },
+            { word: "window", meaning: "窗户" },
+            { word: "wall", meaning: "墙" },
+            { word: "floor", meaning: "地板" },
+            { word: "ceiling", meaning: "天花板" },
+            { word: "roof", meaning: "屋顶" },
+            { word: "garden", meaning: "花园" },
+            { word: "car", meaning: "汽车" },
+            { word: "bus", meaning: "公交车" },
+            { word: "train", meaning: "火车" },
+            { word: "bike", meaning: "自行车" },
+            { word: "plane", meaning: "飞机" },
+            { word: "ship", meaning: "船" },
+            { word: "boat", meaning: "小船" },
+            { word: "taxi", meaning: "出租车" },
+            { word: "truck", meaning: "卡车" },
+            { word: "motorcycle", meaning: "摩托车" },
+            // 动作词汇
+            { word: "walk", meaning: "走路" },
+            { word: "run", meaning: "跑" },
+            { word: "jump", meaning: "跳" },
+            { word: "swim", meaning: "游泳" },
+            { word: "fly", meaning: "飞" },
+            { word: "eat", meaning: "吃" },
+            { word: "drink", meaning: "喝" },
+            { word: "sleep", meaning: "睡觉" },
+            { word: "read", meaning: "读" },
+            { word: "write", meaning: "写" },
+            { word: "speak", meaning: "说" },
+            { word: "listen", meaning: "听" },
+            { word: "see", meaning: "看" },
+            { word: "hear", meaning: "听见" },
+            { word: "touch", meaning: "触摸" },
+            { word: "smell", meaning: "闻" },
+            { word: "taste", meaning: "尝" },
+            { word: "think", meaning: "思考" },
+            { word: "learn", meaning: "学习" },
+            { word: "teach", meaning: "教" },
+            // 形容词
+            { word: "happy", meaning: "开心的" },
+            { word: "sad", meaning: "伤心的" },
+            { word: "angry", meaning: "生气的" },
+            { word: "excited", meaning: "兴奋的" },
+            { word: "tired", meaning: "累的" },
+            { word: "hungry", meaning: "饿的" },
+            { word: "thirsty", meaning: "渴的" },
+            { word: "cold", meaning: "冷的" },
+            { word: "hot", meaning: "热的" },
+            { word: "warm", meaning: "温暖的" },
+            { word: "big", meaning: "大的" },
+            { word: "small", meaning: "小的" },
+            { word: "long", meaning: "长的" },
+            { word: "short", meaning: "短的/矮的" },
+            { word: "tall", meaning: "高的" },
+            { word: "fast", meaning: "快的" },
+            { word: "slow", meaning: "慢的" },
+            { word: "new", meaning: "新的" },
+            { word: "old", meaning: "旧的/老的" },
+            // 编程相关
+            { word: "programming", meaning: "编程" },
+            { word: "javascript", meaning: "JS编程语言" },
+            { word: "python", meaning: "Python编程语言" },
+            { word: "java", meaning: "Java编程语言" },
+            { word: "csharp", meaning: "C#编程语言" },
+            { word: "html", meaning: "超文本标记语言" },
+            { word: "css", meaning: "层叠样式表" },
+            { word: "react", meaning: "React框架" },
+            { word: "vue", meaning: "Vue框架" },
+            { word: "angular", meaning: "Angular框架" },
+            { word: "code", meaning: "代码" },
+            { word: "debug", meaning: "调试" },
+            { word: "test", meaning: "测试" },
+            { word: "deploy", meaning: "部署" },
+            { word: "build", meaning: "构建" },
+            { word: "compile", meaning: "编译" },
+            { word: "execute", meaning: "执行" },
+            { word: "function", meaning: "函数" },
+            { word: "variable", meaning: "变量" },
+            { word: "constant", meaning: "常量" },
+            // 学习相关
+            { word: "learning", meaning: "学习" },
+            { word: "study", meaning: "学习/研究" },
+            { word: "practice", meaning: "练习" },
+            { word: "exercise", meaning: "练习/锻炼" },
+            { word: "lesson", meaning: "课" },
+            { word: "course", meaning: "课程" },
+            { word: "class", meaning: "班级/课" },
+            { word: "teacher", meaning: "老师" },
+            { word: "student", meaning: "学生" },
+            { word: "professor", meaning: "教授" },
+            { word: "english", meaning: "英语" },
+            { word: "chinese", meaning: "中文" },
+            { word: "math", meaning: "数学" },
+            { word: "science", meaning: "科学" },
+            { word: "history", meaning: "历史" },
+            { word: "geography", meaning: "地理" },
+            { word: "art", meaning: "艺术" },
+            { word: "music", meaning: "音乐" },
+            { word: "sports", meaning: "运动" },
+            { word: "physical", meaning: "身体的/物理的" },
+            // 职场相关
+            { word: "work", meaning: "工作" },
+            { word: "job", meaning: "工作" },
+            { word: "career", meaning: "职业" },
+            { word: "office", meaning: "办公室" },
+            { word: "meeting", meaning: "会议" },
+            { word: "project", meaning: "项目" },
+            { word: "team", meaning: "团队" },
+            { word: "manager", meaning: "经理" },
+            { word: "employee", meaning: "员工" },
+            { word: "colleague", meaning: "同事" },
+            { word: "email", meaning: "邮件" },
+            { word: "report", meaning: "报告" },
+            { word: "presentation", meaning: "演示" },
+            { word: "document", meaning: "文档" },
+            { word: "file", meaning: "文件" },
+            { word: "folder", meaning: "文件夹" },
+            { word: "data", meaning: "数据" },
+            { word: "information", meaning: "信息" },
+            { word: "analysis", meaning: "分析" },
+            { word: "strategy", meaning: "策略" },
+            // 情感与态度
+            { word: "love", meaning: "爱" },
+            { word: "hate", meaning: "恨" },
+            { word: "like", meaning: "喜欢" },
+            { word: "dislike", meaning: "不喜欢" },
+            { word: "enjoy", meaning: "享受" },
+            { word: "prefer", meaning: "更喜欢" },
+            { word: "want", meaning: "想要" },
+            { word: "need", meaning: "需要" },
+            { word: "hope", meaning: "希望" },
+            { word: "wish", meaning: "愿望" },
+            { word: "believe", meaning: "相信" },
+            { word: "trust", meaning: "信任" },
+            { word: "know", meaning: "知道" },
+            { word: "understand", meaning: "理解" },
+            { word: "remember", meaning: "记得" },
+            { word: "forget", meaning: "忘记" },
+            { word: "choose", meaning: "选择" },
+            { word: "decide", meaning: "决定" },
+            { word: "try", meaning: "尝试" },
+            { word: "attempt", meaning: "尝试" },
+            // 时间与日期
+            { word: "time", meaning: "时间" },
+            { word: "day", meaning: "天" },
+            { word: "week", meaning: "星期" },
+            { word: "month", meaning: "月" },
+            { word: "year", meaning: "年" },
+            { word: "hour", meaning: "小时" },
+            { word: "minute", meaning: "分钟" },
+            { word: "second", meaning: "秒" },
+            { word: "morning", meaning: "早上" },
+            { word: "afternoon", meaning: "下午" },
+            { word: "evening", meaning: "晚上" },
+            { word: "night", meaning: "夜晚" },
+            { word: "today", meaning: "今天" },
+            { word: "tomorrow", meaning: "明天" },
+            { word: "yesterday", meaning: "昨天" },
+            { word: "monday", meaning: "星期一" },
+            { word: "tuesday", meaning: "星期二" },
+            { word: "wednesday", meaning: "星期三" },
+            { word: "thursday", meaning: "星期四" },
+            { word: "friday", meaning: "星期五" },
+            // 其他常用词
+            { word: "success", meaning: "成功" },
+            { word: "failure", meaning: "失败" },
+            { word: "challenge", meaning: "挑战" },
+            { word: "opportunity", meaning: "机会" },
+            { word: "problem", meaning: "问题" },
+            { word: "solution", meaning: "解决方案" },
+            { word: "idea", meaning: "想法" },
+            { word: "thought", meaning: "想法" },
+            { word: "opinion", meaning: "观点" },
+            { word: "fact", meaning: "事实" },
+            { word: "skill", meaning: "技能" },
+            { word: "knowledge", meaning: "知识" },
+            { word: "experience", meaning: "经验" },
+            { word: "ability", meaning: "能力" },
+            { word: "talent", meaning: "天赋" },
+            { word: "effort", meaning: "努力" },
+            { word: "hardwork", meaning: "勤奋" },
+            { word: "patience", meaning: "耐心" },
+            { word: "persistence", meaning: "坚持" },
+            { word: "determination", meaning: "决心" }
+        ];
+
+        // 2. 全局状态管理
+        let typingState = {
+            isActive: false,       // 是否正在练习
+            startTime: null,       // 开始时间
+            currentWords: [],      // 当前要打的单词（包含释义）
+            currentCharIndex: 0,   // 当前待输入的字符索引
+            totalChars: 0,         // 总字符数（包含空格）
+            correctChars: 0,       // 正确输入的字符数
+            timerInterval: null,   // 计时器
+            elapsedTime: 0,        // 已用时间（秒）
+            wordCharIndices: [],    // 记录每个单词的字符起始索引
+            typedChars: [],        // 记录所有输入的字符（用于回退修正）
+            totalErrors: 0         // 总错误数（包含已修正的）
+        };
+
+        // 3. DOM 元素获取
+        const wordDisplay = document.getElementById('wordDisplay');
+        const wpmElement = document.getElementById('wpm');
+        const accuracyElement = document.getElementById('accuracy');
+        const timeElement = document.getElementById('time');
+        const errorsElement = document.getElementById('errors');
+        const completionModal = document.getElementById('completionModal');
+        const finalWpm = document.getElementById('finalWpm');
+        const finalAccuracy = document.getElementById('finalAccuracy');
+        const finalTime = document.getElementById('finalTime');
+        const finalErrors = document.getElementById('finalErrors');
+        const hintText = document.getElementById('hintText');
+
+        // 设置面板元素
+        const modeToggle = document.getElementById('modeToggle');
+        const fontSizeMinus = document.getElementById('fontSizeMinus');
+        const fontSizePlus = document.getElementById('fontSizePlus');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+
+        // 字体大小配置
+        let currentFontSize = 24; // 默认24px
+        const minFontSize = 12;
+        const maxFontSize = 48;
+        const fontSizeStep = 2;
+
+        // 4. 初始化函数
+        function init() {
+            // 重置状态
+            typingState = {
+                isActive: true,
+                startTime: null,
+                currentWords: [],
+                currentCharIndex: 0,
+                totalChars: 0,
+                correctChars: 0,
+                timerInterval: null,
+                elapsedTime: 0,
+                wordCharIndices: [],
+                typedChars: [],
+                totalErrors: 0
+            };
+
+            // 重置UI
+            wordDisplay.innerHTML = '';
+            wordDisplay.classList.remove('focused');
+            hintText.textContent = '';
+            updateStats();
+
+            // 保证每次练习显示40-50个单词（满足不少于40个的要求）
+            const randomWords = getRandomWords(40, 40);
+            typingState.currentWords = randomWords;
+
+            // 计算每个单词的字符索引位置
+            let charIndex = 0;
+            typingState.wordCharIndices = [];
+            typingState.currentWords.forEach((wordObj, wordIndex) => {
+                typingState.wordCharIndices.push(charIndex);
+                charIndex += wordObj.word.length;
+                if (wordIndex < typingState.currentWords.length - 1) {
+                    charIndex += 1;
+                }
+            });
+            typingState.totalChars = charIndex;
+
+            // 渲染单词到显示区域
+            renderWords(typingState.currentWords);
+            startPractice();
+        }
+
+        // 5. 辅助函数：获取随机单词（确保每次都是全新组合）
+        function getRandomWords(min, max) {
+            const count = Math.floor(Math.random() * (max - min + 1)) + min;
+
+            // 创建单词库的副本并打乱
+            let shuffled = [...wordLibrary];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            // 确保每次取不同的组合（即使单词库不足，也会循环使用但打乱顺序）
+            const selectedWords = [];
+            let index = 0;
+            while (selectedWords.length < count) {
+                if (index >= shuffled.length) {
+                    // 如果单词库不够，重新打乱再取
+                    shuffled = [...wordLibrary];
+                    for (let i = shuffled.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                    }
+                    index = 0;
+                }
+                selectedWords.push(shuffled[index]);
+                index++;
+            }
+
+            return selectedWords;
+        }
+
+        // 6. 渲染单词到显示区域（带中文释义，重点优化）
+        function renderWords(words) {
+            wordDisplay.innerHTML = '';
+
+            words.forEach((wordObj, wordIndex) => {
+                const { word, meaning } = wordObj;
+
+                // 创建单词容器（包含释义）
+                const wordBox = document.createElement('div');
+                wordBox.className = 'word-box';
+                wordBox.dataset.wordIndex = wordIndex;
+
+                // 添加中文释义
+                const meaningElement = document.createElement('div');
+                meaningElement.className = 'word-meaning';
+                meaningElement.textContent = meaning;
+                wordBox.appendChild(meaningElement);
+
+                // 创建字符容器（确保字母在一行显示）
+                const charContainer = document.createElement('div');
+                charContainer.className = 'word-characters';
+                wordBox.appendChild(charContainer);
+
+                // 为单词中的每个字符创建元素
+                word.split('').forEach((char, charInWordIndex) => {
+                    const charElement = document.createElement('span');
+                    charElement.className = 'char';
+                    charElement.textContent = char;
+                    charElement.dataset.globalIndex = typingState.wordCharIndices[wordIndex] + charInWordIndex;
+                    charContainer.appendChild(charElement); // 添加到字符容器中
+
+                });
+
+                // 添加到显示区域
+                wordDisplay.appendChild(wordBox);
+
+                // 添加空格（最后一个单词不加）
+                if (wordIndex < words.length - 1) {
+                    const spaceChar = document.createElement('div');
+                    spaceChar.className = 'char space';
+                    spaceChar.innerHTML = '<span >␣</span>';
+                    spaceChar.dataset.globalIndex = typingState.wordCharIndices[wordIndex] + word.length;
+                    // 空格单独添加，不在单词容器内
+                    wordDisplay.appendChild(spaceChar);
+                }
+            });
+
+            // 标记第一个字符为当前输入
+            if (wordDisplay.children.length > 0) {
+                const firstChar = wordDisplay.querySelector('[data-global-index="0"]');
+                if (firstChar) firstChar.classList.add('current');
+            }
+        }
+
+        // 辅助函数：根据全局字符索引获取对应的单词框
+        function getWordBoxByGlobalIndex(globalIndex) {
+            const { wordCharIndices, currentWords } = typingState;
+
+            let currentWordIndex = 0;
+            for (let i = 0; i < wordCharIndices.length; i++) {
+                const nextIndex = i < wordCharIndices.length - 1
+                    ? wordCharIndices[i + 1]
+                    : typingState.totalChars;
+
+                if (globalIndex >= wordCharIndices[i] && globalIndex < nextIndex) {
+                    currentWordIndex = i;
+                    break;
+                }
+            }
+
+            return document.querySelector(`.word-box[data-word-index="${currentWordIndex}"]`);
+        }
+
+        // 7. 更新统计数据
+        function updateStats() {
+            // 计算用时
+            const minutes = Math.floor(typingState.elapsedTime / 60);
+            const seconds = typingState.elapsedTime % 60;
+            timeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            // 计算WPM
+            const wpm = typingState.elapsedTime > 0
+                ? Math.floor((typingState.correctChars / 5) / (typingState.elapsedTime / 60))
+                : 0;
+            wpmElement.textContent = wpm;
+
+            // 计算准确率
+            const totalTyped = typingState.currentCharIndex;
+            const accuracy = totalTyped > 0
+                ? Math.floor((typingState.correctChars / totalTyped) * 100)
+                : 100;
+            accuracyElement.textContent = `${accuracy}%`;
+
+            // 错误数
+            errorsElement.textContent = typingState.totalErrors;
+        }
+
+        // 8. 开始练习
+        function startPractice() {
+            typingState.isActive = true;
+            typingState.startTime = Date.now();
+            wordDisplay.classList.add('focused');
+            hintText.textContent = '正在练习中...直接输入字符，按退格键可修正';
+
+            // 聚焦到单词显示区域
+            wordDisplay.focus();
+
+            // 启动计时器
+            typingState.timerInterval = setInterval(() => {
+                typingState.elapsedTime = Math.floor((Date.now() - typingState.startTime) / 1000);
+                updateStats();
+            }, 1000);
+        }
+
+        // 9. 处理键盘输入
+        function handleKeydown(e) {
+            // 屏蔽空格键的默认行为
+            if (e.key === ' ') {
+                e.preventDefault();
+            }
+
+            // 场景1：弹窗激活时按空格 → 重新开始
+            if (completionModal.classList.contains('active') && e.key === ' ') {
+                completionModal.classList.remove('active');
+                init();
+                return;
+            }
+
+            // 场景2：未开始练习时按空格 → 开始练习
+            if (!typingState.isActive && e.key === ' ') {
+                return;
+            }
+
+            // 场景3：正在练习中 → 正常处理输入
+            if (!typingState.isActive) return;
+
+            // 只处理字母、空格和退格键
+            const key = e.key;
+            const allChars = typingState.currentWords.map(w => w.word).join(' ');
+            const currentGlobalIndex = typingState.currentCharIndex;
+
+            // 处理退格键
+            if (key === 'Backspace') {
+                e.preventDefault();
+
+                if (currentGlobalIndex <= 0) return;
+
+                typingState.currentCharIndex--;
+                const prevIndex = currentGlobalIndex - 1;
+
+                const prevCharElement = document.querySelector(`[data-global-index="${prevIndex}"]`);
+                if (!prevCharElement) return;
+
+                prevCharElement.classList.remove('correct', 'incorrect');
+                prevCharElement.classList.add('current');
+
+                const currentCharElement = document.querySelector(`[data-global-index="${currentGlobalIndex}"]`);
+                if (currentCharElement) {
+                    currentCharElement.classList.remove('current');
+                }
+
+                typingState.typedChars.pop();
+                recalculateCorrectChars();
+                updateStats();
+                return;
+            }
+
+            // 跳过功能键
+            if (key.length > 1 && key !== ' ') return;
+
+            if (currentGlobalIndex >= typingState.totalChars) return;
+
+            const targetChar = allChars[currentGlobalIndex];
+            typingState.typedChars.push(key);
+
+            const currentCharElement = document.querySelector(`[data-global-index="${currentGlobalIndex}"]`);
+
+            // 标记正确/错误
+            if (key === targetChar) {
+                currentCharElement.classList.add('correct');
+                currentCharElement.classList.remove('incorrect', 'current');
+            } else {
+                currentCharElement.classList.add('incorrect');
+                currentCharElement.classList.remove('correct', 'current');
+                typingState.totalErrors++;
+            }
+
+            recalculateCorrectChars();
+            typingState.currentCharIndex++;
+            updateStats();
+
+            // 标记下一个字符为当前
+            const nextGlobalIndex = typingState.currentCharIndex;
+            if (nextGlobalIndex < allChars.length) {
+                const nextCharElement = document.querySelector(`[data-global-index="${nextGlobalIndex}"]`);
+                if (nextCharElement) nextCharElement.classList.add('current');
+            } else {
+                // 练习完成
+                completePractice();
+            }
+        }
+
+        // 重新计算正确字符数
+        function recalculateCorrectChars() {
+            const allChars = typingState.currentWords.map(w => w.word).join(' ');
+            let correctCount = 0;
+
+            typingState.typedChars.forEach((char, index) => {
+                if (char === allChars[index]) {
+                    correctCount++;
+                }
+            });
+
+            typingState.correctChars = correctCount;
+        }
+
+        // 练习完成处理
+        function completePractice() {
+            typingState.isActive = false;
+            clearInterval(typingState.timerInterval);
+
+            const totalTyped = typingState.currentCharIndex;
+            const accuracy = totalTyped > 0
+                ? Math.floor((typingState.correctChars / totalTyped) * 100)
+                : 100;
+            const wpm = typingState.elapsedTime > 0
+                ? Math.floor((typingState.correctChars / 5) / (typingState.elapsedTime / 60))
+                : 0;
+
+            finalWpm.textContent = wpm;
+            finalAccuracy.textContent = `${accuracy}%`;
+            finalTime.textContent = timeElement.textContent;
+            finalErrors.textContent = typingState.totalErrors;
+
+            completionModal.classList.add('active');
+            completionModal.focus();
+        }
+
+        // ========== 新增功能：字体大小调节 ==========
+        function updateFontSize(newSize) {
+            if (newSize < minFontSize || newSize > maxFontSize) return;
+
+            currentFontSize = newSize;
+            fontSizeValue.textContent = currentFontSize;
+
+            // 更新CSS变量
+            document.documentElement.style.setProperty('--font-size', `${currentFontSize}px`);
+
+            // 根据字体大小调整释义字体大小
+            const meaningFontSize = Math.max(8, Math.min(20, currentFontSize / 2));
+            document.documentElement.style.setProperty('--meaning-font-size', `${meaningFontSize}px`);
+
+            // 根据字体大小调整单词间距
+            const wordGap = Math.max(10, Math.min(24, currentFontSize * 0.8)); // 调整系数，增大间距
+            document.documentElement.style.setProperty('--word-gap', `${wordGap}px`);
+
+            // 调整字符内边距
+            // const charPadding = `${Math.max(3, currentFontSize / 8)}px 0 ${Math.max(6, currentFontSize / 3)}px 0`;
+            // document.documentElement.style.setProperty('--char-padding', charPadding);
+
+            // 重新渲染单词以适配新字体大小
+            if (typingState.currentWords.length > 0) {
+                renderWords(typingState.currentWords);
+            }
+        }
+
+        // ========== 新增功能：明暗模式切换 ==========
+        function toggleMode() {
+            const root = document.documentElement;
+            const isLightMode = root.classList.contains('light-mode');
+
+            if (isLightMode) {
+                root.classList.remove('light-mode');
+                modeToggle.textContent = '☀️';
+                modeToggle.title = '切换为亮色模式';
+            } else {
+                root.classList.add('light-mode');
+                modeToggle.textContent = '🌙';
+                modeToggle.title = '切换为暗黑模式';
+            }
+        }
+
+        // ========== 事件监听 ==========
+        // 键盘输入监听
+        document.addEventListener('keydown', handleKeydown);
+
+        // 模式切换监听
+        modeToggle.addEventListener('click', toggleMode);
+
+        // 字体大小调节监听
+        fontSizeMinus.addEventListener('click', () => {
+            updateFontSize(currentFontSize - fontSizeStep);
+        });
+
+        fontSizePlus.addEventListener('click', () => {
+            updateFontSize(currentFontSize + fontSizeStep);
+        });
+
+        // 支持键盘快捷键调节字体大小
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + 减号：减小字体
+            if ((e.ctrlKey || e.metaKey) && e.key === '-') {
+                e.preventDefault();
+                updateFontSize(currentFontSize - fontSizeStep);
+            }
+
+            // Ctrl/Cmd + 加号：增大字体
+            if ((e.ctrlKey || e.metaKey) && e.key === '+') {
+                e.preventDefault();
+                updateFontSize(currentFontSize + fontSizeStep);
+            }
+
+            // Ctrl/Cmd + 0：重置为默认24px
+            if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+                e.preventDefault();
+                updateFontSize(24);
+            }
+        });
+
+        // 初始化
+        window.addEventListener('load', () => {
+            // 设置默认字体大小
+            updateFontSize(24);
+            // 初始化打字练习
+            init();
+        });
+    </script>
+</body>
+
+</html>
